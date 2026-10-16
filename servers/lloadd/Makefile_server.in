@@ -28,8 +28,8 @@ OBJS	+= main.o value.o \
 		  ../slapd/sl_malloc.o ../slapd/user.o ../slapd/verbs.o \
 		  $(@PLAT@_OBJS)
 
-BUILD_OPT = "--enable-balancer"
-BUILD_SRV = @BUILD_BALANCER@
+BUILD_OPT = "--enable-balancer=standalone"
+BUILD_SRV = yes
 
 all-local-srv: 	$(PROGRAMS) all-cffiles
 

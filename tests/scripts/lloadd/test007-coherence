@@ -22,7 +22,7 @@ $SLAPPASSWD -g -n >$CONFIGPWF
 echo "rootpw `$SLAPPASSWD -T $CONFIGPWF`" >$TESTDIR/configpw.conf
 
 # Cannot assess where operations went without monitor yet
-if test $AC_lloadd = lloaddyes ; then
+if test $AC_lloadd = lloaddstandalone ; then
 	echo "Load balancer module not available, skipping..."
 	exit 0
 fi

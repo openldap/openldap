@@ -53,7 +53,7 @@ KILLPIDS="$KILLPIDS $PID"
 
 echo "Starting lloadd on TCP/IP port $PORT1..."
 . $CONFFILTER $BACKEND < $LLOADDANONCONF > $CONF1.lloadd
-if test $AC_lloadd = lloaddyes; then
+if test $AC_lloadd = lloaddstandalone; then
     $LLOADD -f $CONF1.lloadd -h $URI1 -d $LVL > $LOG1 2>&1 &
 else
     . $CONFFILTER $BACKEND < $SLAPDLLOADCONF > $CONF1.slapd

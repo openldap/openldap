@@ -222,7 +222,7 @@ To build the load balancer from source, follow the instructions in the
 
 ^ To configure as standalone daemon:
 
-..{{EX:./configure --enable-balancer=yes}}
+..{{EX:./configure --enable-balancer=standalone}}
 
 + To configure as embedded module to slapd:
 

@@ -34,7 +34,7 @@ build-openssl-heimdal-lloadd:
     - mkdir obj
     - cd obj
     - echo "$(date -u -d "now - $STARTTIME sec" +%T) Configuring"
-    - ../configure --enable-backends=mod --enable-overlays=mod --enable-modules --enable-dynamic --enable-balancer=mod --enable-argon2 --with-systemd
+    - ../configure --enable-backends=mod --enable-overlays=mod --enable-modules --enable-dynamic --enable-balancer --enable-argon2 --with-systemd
     - make depend
     - echo "$(date -u -d "now - $STARTTIME sec" +%T) Building"
     - make
@@ -62,7 +62,7 @@ build-gnutls-mit-standalone-lloadd:
     - mkdir obj
     - cd obj
     - echo "$(date -u -d "now - $STARTTIME sec" +%T) Configuring"
-    - ../configure --enable-backends=mod --enable-overlays=mod --disable-autoca --enable-modules --enable-dynamic --enable-balancer=yes --enable-argon2 --with-systemd
+    - ../configure --enable-backends=mod --enable-overlays=mod --disable-autoca --enable-modules --enable-dynamic --enable-balancer=standalone --enable-argon2 --with-systemd
     - make depend
     - echo "$(date -u -d "now - $STARTTIME sec" +%T) Building"
     - make
@@ -91,7 +91,7 @@ build-mbedtls-mit-lloadd:
     - mkdir obj
     - cd obj
     - echo "$(date -u -d "now - $STARTTIME sec" +%T) Configuring"
-    - ../configure --with-tls=mbedtls --enable-backends=mod --enable-overlays=mod --disable-autoca --enable-modules --enable-dynamic --enable-balancer=mod --enable-argon2 --with-systemd
+    - ../configure --with-tls=mbedtls --enable-backends=mod --enable-overlays=mod --disable-autoca --enable-modules --enable-dynamic --enable-balancer --enable-argon2 --with-systemd
     - make depend
     - echo "$(date -u -d "now - $STARTTIME sec" +%T) Building"
     - make

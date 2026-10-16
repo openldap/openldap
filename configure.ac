@@ -402,7 +402,7 @@ dnl BALANCER OPTIONS
 AC_ARG_ENABLE(balanceroptions,[
 LLOADD (Load Balancer Daemon) Options:])
 OL_ARG_ENABLE(balancer, [AS_HELP_STRING([--enable-balancer], [enable load balancer])],
-	no, [no yes mod])
+	no, [no yes mod standalone])
 
 dnl ----------------------------------------------------------------
 dnl TESTSUITE OPTIONS
@@ -442,8 +442,8 @@ if test $ol_enable_slapd = no ; then
 		fi
 	done
 
-	if test $ol_enable_balancer = mod ; then
-		AC_MSG_WARN([slapd disabled, ignoring --enable-balancer=mod argument])
+	if test $ol_enable_balancer = yes || test $ol_enable_balancer = mod ; then
+		AC_MSG_WARN([slapd disabled, ignoring --enable-balancer=$ol_enable_balancer argument])
 		ol_enable_balancer=no
 	fi
 
@@ -463,6 +463,10 @@ else
 				AC_MSG_ERROR([--enable-$i=mod requires --enable-modules])
 			fi
 		done
+
+		if test $ol_enable_balancer = yes; then
+			AC_MSG_ERROR([--enable-balancer=yes requires --enable-modules])
+		fi
 
 		for i in harness $Pwmods; do
 			eval "ol_tmp=\$ol_enable_$i"
@@ -2131,6 +2135,10 @@ fi
 dnl ----------------------------------------------------------------
 dnl Libevent
 if test $ol_enable_balancer != no ; then
+	if test $ol_enable_balancer = yes ; then
+		ol_enable_balancer=mod
+	fi
+
 	AC_MSG_CHECKING(compiler support for atomics)
 	AC_COMPILE_IFELSE([AC_LANG_PROGRAM([],
 		[[__atomic_thread_fence( __ATOMIC_ACQUIRE );]])],
@@ -2589,7 +2597,7 @@ if test "$ol_enable_balancer" != no \
 		BUILD_BALANCER=mod
 		BALANCER_MAKE="servers/lloadd/Makefile_module.in:build/mod.mk"
 	else
-		BUILD_BALANCER=yes
+		BUILD_BALANCER=standalone
 		BALANCER_MAKE="servers/lloadd/Makefile_server.in:build/srv.mk"
 	fi
 fi
