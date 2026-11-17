@@ -1296,7 +1296,8 @@ ldap_int_tls_start ( LDAP *ld, LDAPConn *conn, LDAPURLDesc *srv )
 		ret = ldap_int_tls_connect( ld, conn, host );
 	}
 
-	if ( !async && ld->ld_options.ldo_tm_net.tv_sec >= 0 ) {
+	if ( !async && !ld->ld_options.ldo_tm_net.tv_sec &&
+		!ld->ld_options.ldo_tm_net.tv_usec ) {
 		/* Restore original sb status */
 		ber_sockbuf_ctrl( sb, LBER_SB_OPT_SET_NONBLOCK, (void*)0 );
 	}
