@@ -305,6 +305,13 @@ typedef void (MDB_rel_func)(MDB_val *item, void *oldptr, void *newptr, void *rel
 #define MDB_NOMEMINIT	0x1000000
 /** @} */
 
+/** @defgroup	mdb_txn	Transaction Commit Flags
+ *	@{
+ */
+	/** keep txn on commit failure */
+#define MDB_TXN_KEEP	0x40
+/** @} */
+
 /**	@defgroup	mdb_dbi_open	Database Flags
  *	@{
  */
@@ -1013,6 +1020,14 @@ int  mdb_txn_commit(MDB_txn *txn);
 	 * transaction handle is not freed and must be freed using
 	 * #mdb_txn_abort().
 	 * @param[in] txn A transaction handle returned by #mdb_txn_begin()
+	 * @param[in] flags Special options for this commit. This parameter must
+	 * be set to 0 or by bitwise OR'ing together one or more of the values
+	 * described here.
+	 * <ul>
+	 *	<li>#MDB_TXN_KEEP
+	 *		Normal behavior if the commit succeeds. On failure, the
+	 *		transaction handle is not freed and must be freed using #mdb_txn_abort().
+	 * </ul>
 	 * @return A non-zero error value on failure and 0 on success. Some possible
 	 * errors are:
 	 * <ul>
@@ -1022,7 +1037,7 @@ int  mdb_txn_commit(MDB_txn *txn);
 	 *	<li>ENOMEM - out of memory.
 	 * </ul>
 	 */
-int  mdb_txn_commit2(MDB_txn *txn);
+int  mdb_txn_commit2(MDB_txn *txn, unsigned int flags);
 
 	/** @brief Abandon all the operations of the transaction instead of saving them.
 	 *

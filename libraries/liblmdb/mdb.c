@@ -1214,7 +1214,6 @@ struct MDB_txn {
 #define MDB_TXN_DIRTY		0x04		/**< must write, even if dirty list is empty */
 #define MDB_TXN_SPILLS		0x08		/**< txn or a parent has spilled pages */
 #define MDB_TXN_HAS_CHILD	0x10		/**< txn has an #MDB_txn.%mt_child */
-#define MDB_TXN_KEEP		0x40		/**< keep txn on commit failure */
 	/** most operations on the txn are currently illegal */
 #define MDB_TXN_BLOCKED		(MDB_TXN_FINISHED|MDB_TXN_ERROR|MDB_TXN_HAS_CHILD)
 /** @} */
@@ -1226,6 +1225,9 @@ struct MDB_txn {
 	 */
 	unsigned int	mt_dirty_room;
 };
+
+	/** #mdb_txn_commit2() flags */
+#define MDB_TXN_COMMIT_FLAGS	(MDB_TXN_KEEP)
 
 /** Enough space for 2^32 nodes with minimum of 2 keys per node. I.e., plenty.
  * At 4 keys per node, enough for 2^64 nodes, so there's probably no need to
@@ -3797,10 +3799,11 @@ mdb_txn_commit(MDB_txn *txn)
 }
 
 int
-mdb_txn_commit2(MDB_txn *txn)
+mdb_txn_commit2(MDB_txn *txn, unsigned int flags)
 {
-	MDB_TRACE(("%p", txn));
-	return _mdb_txn_commit(txn, MDB_TXN_KEEP);
+	MDB_TRACE(("%p %u", txn, flags));
+	flags &= MDB_TXN_COMMIT_FLAGS;
+	return _mdb_txn_commit(txn, flags);
 }
 
 /** Read the environment parameters of a DB environment before
