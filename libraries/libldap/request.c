@@ -751,6 +751,21 @@ use_connection( LDAP *ld, LDAPConn *lc )
 	lc->lconn_lastused = time( NULL );
 }
 
+static void
+ldap_free_conn_reqs( LDAP *ld, LDAPConn *lc )
+{
+	TAvlnode *node;
+
+	/* Drop all the requests for this conn. */
+	for ( node = ldap_tavl_end( ld->ld_requests, TAVL_DIR_LEFT ); node != NULL; ) {
+		LDAPRequest	*lr = node->avl_data;
+		node = ldap_tavl_next( node, TAVL_DIR_RIGHT );
+		if ( lr->lr_conn == lc ) {
+			ldap_tavl_delete( &ld->ld_requests, lr, ldap_req_cmp );
+			ldap_do_free_request( lr );
+		}
+	}
+}
 
 /* protected by ld_conn_mutex */
 void
@@ -831,8 +846,7 @@ ldap_free_connection( LDAP *ld, LDAPConn *lc, int force, int unbind )
 		 * with force == 1 __after__ explicitly calling
 		 * ldap_tavl_free on ld->ld_requests */
 		if ( force ) {
-			ldap_tavl_free( ld->ld_requests, ldap_do_free_request );
-			ld->ld_requests = NULL;
+			ldap_free_conn_reqs( ld, lc );
 		}
 
 		if ( lc->lconn_sb != ld->ld_sb ) {
