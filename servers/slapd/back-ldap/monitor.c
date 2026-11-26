@@ -555,6 +555,7 @@ ldap_back_monitor_conn_create(
 	arg->ep = ep;
 	arg->ms = ms;
 
+	ldap_pvt_thread_mutex_lock( &li->li_conninfo.lai_mutex );
 	for ( conn_type = LDAP_BACK_PCONN_FIRST;
 		conn_type < LDAP_BACK_PCONN_LAST;
 		conn_type++ )
@@ -574,6 +575,7 @@ ldap_back_monitor_conn_create(
 		ldap_back_monitor_conn_entry( lc, arg );
 		edge = next;
 	}
+	ldap_pvt_thread_mutex_unlock( &li->li_conninfo.lai_mutex );
 
 	ch_free( arg );
 
