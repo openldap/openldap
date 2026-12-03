@@ -4344,22 +4344,33 @@ retry_diff:
 		BER_BVZERO( &op->o_csn );
 		freecsn = 1;
 	}
+	if ( dni.modlist ) {
+		const char *text;
+		char txtbuf[SLAP_TEXT_BUFLEN];
+
+		/* syncrepl_diff_entry mutated modlist through dni.modlist, rebuild */
+		slap_mods_free( *modlist, 1 );
+		*modlist = NULL;
+		if ( (rc = slap_entry2mods( entry, modlist,
+						&text, txtbuf, sizeof(txtbuf) )) ) {
+			Debug( LDAP_DEBUG_ANY,
+				"syncrepl_entry: %s slap_entry2mods failed (%s)\n",
+				si->si_ridtxt, text );
+			goto done;
+		}
+	}
 	if ( !BER_BVISNULL( &dni.ndn ) ) {
 		op->o_tmpfree( dni.ndn.bv_val, op->o_tmpmemctx );
-		BER_BVZERO( &dni.ndn );
 	}
 	if ( !BER_BVISNULL( &dni.dn ) ) {
 		op->o_tmpfree( dni.dn.bv_val, op->o_tmpmemctx );
-		BER_BVZERO( &dni.dn );
 	}
-	dni.mods = NULL;
-
 	if ( *dni.oldcsn ) {
 		ber_reset( ber, 1 );
-		dni.oldcsn[0] = '\0';
 		op->o_ctrls = NULL;
 		op->o_assert = SLAP_CONTROL_NONE;
 	}
+	memset( &dni, 0, sizeof(dni) );
 
 	f.f_choice = LDAP_FILTER_EQUALITY;
 	f.f_ava = &ava;
@@ -4804,9 +4815,6 @@ retry_modrdn:;
 					goto retry_modrdn;
 				}
 			}
-			if ( rc == LDAP_ASSERTION_FAILED ) {
-				goto retry_diff;
-			}
 		
 			op->o_tmpfree( op->orr_nnewrdn.bv_val, op->o_tmpmemctx );
 			op->o_tmpfree( op->orr_newrdn.bv_val, op->o_tmpmemctx );
@@ -4816,6 +4824,10 @@ retry_modrdn:;
 					"syncrepl_entry: %s be_modrdn %s (%d)\n", 
 					si->si_ridtxt, op->o_req_dn.bv_val, rc );
 			op->o_bd = be;
+			if ( rc == LDAP_ASSERTION_FAILED ) {
+				slap_mods_free( dni.mods, 1 );
+				goto retry_diff;
+			}
 			/* Renamed entries may still have other mods so just fallthru */
 			op->o_req_dn = entry->e_name;
 			op->o_req_ndn = entry->e_nname;
@@ -4842,6 +4854,7 @@ retry_modrdn:;
 					"syncrepl_entry: %s be_modify %s (%d)\n", 
 					si->si_ridtxt, op->o_req_dn.bv_val, rc );
 			if ( rs_modify.sr_err == LDAP_ASSERTION_FAILED ) {
+				op->o_bd = be;
 				goto retry_diff;
 			} else if ( rs_modify.sr_err != LDAP_SUCCESS ) {
 				Debug( LDAP_DEBUG_ANY,
