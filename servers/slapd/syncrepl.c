@@ -5945,6 +5945,7 @@ void syncrepl_diff_entry( Operation *op, Attribute *old, Attribute *new,
 		if ( new->a_flags & SLAP_ATTR_IXADD ) {
 			Attribute *tmp = attr_find( old_orig, new->a_desc );
 			assert( tmp != NULL );
+			new->a_flags ^= SLAP_ATTR_IXADD;
 			attr_cmp( op, tmp, new, &modtail, &ml );
 			new = new->a_next;
 			continue;
@@ -6025,6 +6026,7 @@ void syncrepl_diff_entry( Operation *op, Attribute *old, Attribute *new,
 	while ( new ) {
 		Attribute *tmp = NULL;
 		if ( new->a_flags & SLAP_ATTR_IXADD ) {
+			new->a_flags ^= SLAP_ATTR_IXADD;
 			tmp = attr_find( old_orig, new->a_desc );
 			assert( tmp != NULL );
 		}
