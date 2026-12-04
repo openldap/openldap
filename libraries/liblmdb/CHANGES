@@ -1,6 +1,6 @@
 LMDB 1.0 Change Log
 
-LMDB 1.0.4 Engineering
+LMDB 1.0.4 Release (2026/12/04)
 	ITS#10655 - add mdb_txn_commit2()
 
 LMDB 1.0.3 Release (2026/10/21)
