@@ -1,6 +1,6 @@
 LMDB 0.9 Change Log
 
-LDMB 0.9.38 Engineering
+LDMB 0.9.38 Release (2026/12/04)
 	ITS#10655 - add mdb_txn_commit2()
 
 LMDB 0.9.37 Release (2026/10/21)
